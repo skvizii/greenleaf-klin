@@ -252,7 +252,7 @@ function render(){
   get('errors').textContent=errors.join(' ')
   get('items').replaceChildren()
   get('rate').textContent=lesson
-    ? 'Как в примере Алии для «Платины». За личное приглашение — 914 ₽, за пару — 1 828 ₽, за уровень — 5 852 ₽.'
+    ? 'Как в примере для «Платины». За личное приглашение — 914 ₽, за пару — 1 828 ₽, за уровень — 5 852 ₽.'
     : 'В Greenleaf 1 $ = 70 ₽. После удержания 5% остаётся 66,50 ₽. Для оценки берём 5% за личные приглашения и 5 852 ₽ за уровень на всех пакетах.'
   get('limits').textContent=''
   get('increment').hidden=true
@@ -287,7 +287,7 @@ function render(){
     if(!matchMedia('(prefers-reduced-motion: reduce)').matches&&out.animate)
       out.animate([{opacity:.78,transform:'translateY(2px)'},{opacity:1,transform:'none'}],{duration:180})
   }
-  draft=['Алия, здравствуйте! Помогите проверить мой расчёт Greenleaf.',
+  draft=['Лилия, здравствуйте! Помогите проверить мой расчёт Greenleaf.',
     'Мой пакет — '+get('tier').selectedOptions[0].textContent+'.',get('period-title').textContent+' — '+cash(total)+'.',
     simple?'Участники — '+get('buyer-tier').selectedOptions[0].textContent+'.':'',summary,get('rate').textContent,...shown.map(l=>l.label+' — '+cash(l.cents)),...limits,
     'Подходят ли мне эти бонусы?'].filter(Boolean).join('\n')
@@ -355,8 +355,8 @@ get('example').onclick=()=>{
 const message=get('message')
 function links(){
   const text=encodeURIComponent(message.value)
-  get('telegram').href='https://t.me/+79053170270?text='+text
-  get('whatsapp').href='https://wa.me/79053170270?text='+text
+  get('telegram').href='https://t.me/lovemira87?text='+text
+  get('whatsapp').href='https://wa.me/79867233321?text='+text
   get('copy-result').textContent=''
 }
 message.oninput=links

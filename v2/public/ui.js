@@ -233,7 +233,7 @@ function product(p,trail=[]){
  const photo=make('div','','detail-photo')
  photo.append(img(p[6],p[2]))
  const info=make('div','','detail-info')
- info.append(make('small',[p[1],p[8]].filter(Boolean).join(' · ')),make('h3',p[2]),make('strong',price(p)),make('p','Для партнёра — '+p[5].replace(/^([\d ,]+?)(?= *\/|$)/,'$1 ₽')+' · '+p[3]),btn('Уточнить у Алии',talk))
+ info.append(make('small',[p[1],p[8]].filter(Boolean).join(' · ')),make('h3',p[2]),make('strong',price(p)),make('p','Для партнёра — '+p[5].replace(/^([\d ,]+?)(?= *\/|$)/,'$1 ₽')+' · '+p[3]),btn('Уточнить у Лилии',talk))
  if(p[9])info.append(productVideo(p[9]))
  shell.append(photo,info)
  const rec=make('section','','related')
@@ -255,7 +255,7 @@ const availability='На фото показан пример. Пять наим
 function kit(i){
  const photo=img('p'+(45+i)+'.png','')
  photo.className='kit-example'
- show(names[i]+' · 275 PV',photo,make('p','«Платина» за 28 900 ₽. '+availability),btn('Сравнить наборы',compare,'pill light'),btn('Написать Алие',talk))
+ show(names[i]+' · 275 PV',photo,make('p','«Платина» за 28 900 ₽. '+availability),btn('Сравнить наборы',compare,'pill light'),btn('Написать Лилии',talk))
 }
 function compare(){
  const cards=make('div','','sets')
