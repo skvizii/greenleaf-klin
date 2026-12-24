@@ -1,8 +1,8 @@
-name: Greenleaf V2 Pages (main)
+name: Greenleaf Klin V2 Pages
 
 on:
   push:
-    branches: [main]
+    branches: [review/greenleaf-v2]
   workflow_dispatch:
 
 permissions:
@@ -11,7 +11,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: greenleaf-pages
+  group: greenleaf-klin-pages
   cancel-in-progress: true
 
 jobs:
