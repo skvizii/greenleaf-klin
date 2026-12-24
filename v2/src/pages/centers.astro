@@ -25,17 +25,6 @@ const cities=[...cityNames].sort((a,b)=>a.localeCompare(b,'ru'))
   <div class="eyebrow">Greenleaf</div>
   <h1>Сервисные<br/><em>центры</em></h1>
   <p>Города, в которых представлены сервисные центры Greenleaf.</p>
-  <details id="kazan-center" class="featured-center" open>
-    <summary class="featured-center-toggle">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
-      <span><small>Сервисный центр Greenleaf</small><strong>Казань</strong></span>
-    </summary>
-    <div class="featured-center-details">
-      <div><span class="featured-label">Адрес</span><strong>г. Казань, ул. Абсалямова, д. 36, 1 этаж, офис 102</strong></div>
-      <div><span class="featured-label">Время работы</span><strong>Ежедневно, 10:00–20:00</strong></div>
-      <a class="pill featured-call" href="tel:+79274661736"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-4l-5-2-2 2c-2.8-1.3-4.7-3.2-6-6l2-2-2-5Z"/></svg><span><small>Позвонить в центр</small>+7 927 466-17-36</span></a>
-    </div>
-  </details>
 </div></section>
 <section class="wrap block centers" aria-labelledby="cities-title">
   <div class="heading"><h2 id="cities-title">Города</h2><span id="city-count" role="status" aria-live="polite">Городов: {cities.length}</span></div>
@@ -44,6 +33,17 @@ const cities=[...cityNames].sort((a,b)=>a.localeCompare(b,'ru'))
     <input id="city-search" type="search" autocomplete="off" aria-label="Поиск по городу" placeholder="Название города"/>
     <button id="clear-city" type="button" class="textlink" hidden>Очистить</button>
   </div>
+  <details id="kazan-center" class="featured-center">
+    <summary class="featured-center-toggle">
+      <span>Казань</span>
+      <svg class="featured-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </summary>
+    <div class="featured-center-details">
+      <div><span class="featured-label">Адрес</span><strong>г. Казань, ул. Абсалямова, д. 36, 1 этаж, офис 102</strong></div>
+      <div><span class="featured-label">Время работы</span><strong>Ежедневно, 10:00–20:00</strong></div>
+      <a class="pill featured-call" href="tel:+79274661736"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3H4a1 1 0 0 0-1 1c0 9.4 7.6 17 17 17a1 1 0 0 0 1-1v-4l-5-2-2 2c-2.8-1.3-4.7-3.2-6-6l2-2-2-5Z"/></svg><span><small>Позвонить в центр</small>+7 927 466-17-36</span></a>
+    </div>
+  </details>
   <ul id="city-list" class="city-list">
   {cities.map(city=><li data-city={city}>{city==='Казань'?<a class="city-name city-featured-link" href="#kazan-center">{city}<span aria-hidden="true">↑</span></a>:<span class="city-name">{city}</span>}</li>)}
   </ul>
@@ -53,28 +53,32 @@ const cities=[...cityNames].sort((a,b)=>a.localeCompare(b,'ru'))
 </main>
 <footer class="wrap"><a href="../">← На главную</a><a href="../marketing/">Маркетинг</a><a href="#top">Наверх ↑</a></footer>
 <script is:inline src="../centers.js"></script>
+<script is:inline>
+  document.querySelector('.city-featured-link')?.addEventListener('click',()=>{
+    document.getElementById('kazan-center').open=true
+  })
+</script>
 </body></html>
 <style>
   .centers-hero .block{padding-block:clamp(28px,4vw,60px)}
-  .featured-center{margin-top:24px;border:2px solid #164832;border-radius:22px;background:var(--paper);overflow:hidden;box-shadow:0 12px 30px #123b2b1c;scroll-margin-top:16px}
-  .featured-center-toggle{background:#164832;color:#fff;padding:clamp(18px,3vw,30px);justify-content:flex-start;gap:16px;min-height:88px;touch-action:manipulation}
-  .featured-center-toggle:hover{background:#276748;text-decoration:none}
-  .featured-center-toggle:focus-visible{outline-offset:-5px}
-  .featured-center-toggle>svg{width:32px;height:32px}
-  .featured-center-toggle>span{display:grid;gap:2px;min-width:0}
-  .featured-center-toggle small{font-size:.84rem;font-weight:600;color:#d9e8d5}
-  .featured-center-toggle strong{font-family:Geologica,Arial,sans-serif;font-size:clamp(1.7rem,3vw,2.4rem);line-height:1.15;font-weight:650}
-  .featured-center-toggle:after{margin-left:auto;border:1px solid #ffffff80;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none}
-  .featured-center-details{display:grid;grid-template-columns:1.5fr 1fr auto;align-items:center;gap:20px;padding:clamp(18px,3vw,30px)}
+  .featured-center{border:0;margin:0 0 14px;scroll-margin-top:16px}
+  .featured-center-toggle{background:#e5efda;color:#164832;border:2px solid #164832;border-radius:999px;padding:14px 24px;min-height:62px;gap:14px;touch-action:manipulation;font-size:1.13rem;font-weight:700}
+  .featured-center-toggle:hover{background:#d7e8c8;text-decoration:none}
+  .featured-center-toggle:focus-visible{outline-offset:3px}
+  .featured-center-toggle:after{display:none!important}
+  .featured-chevron{width:24px;height:24px;margin-left:auto;transition:transform .2s ease}
+  .featured-center[open] .featured-chevron{transform:rotate(180deg)}
+  .featured-center-details{display:grid;grid-template-columns:1.5fr 1fr auto;align-items:center;gap:20px;margin-top:10px;padding:clamp(16px,2.4vw,25px);border:1px solid #b7c8ad;border-radius:22px;background:#f2f6ec}
+  .featured-center:not([open]) .featured-center-details{display:none}
   .featured-center-details strong{display:block;color:var(--ink);font-weight:650;overflow-wrap:anywhere}
   .featured-label{display:block;color:#456151;font-size:.81rem;font-weight:600;margin-bottom:5px}
   .featured-call{gap:12px;padding:12px 19px;min-height:58px;touch-action:manipulation;white-space:nowrap}
   .featured-call span{display:grid;text-align:left;gap:2px}
   .featured-call small{font-size:.72rem;color:#d9e8d5;line-height:1.2}
-  .city-featured-link{display:flex;justify-content:space-between;align-items:center;color:#164832;background:#e4eedb;border-radius:17px}
+  .city-featured-link{display:flex;justify-content:space-between;align-items:center}
   .city-featured-link:hover{text-decoration:underline}
   @media(max-width:1000px){.featured-center-details{grid-template-columns:1fr 1fr}.featured-call{grid-column:1/-1;justify-self:start}}
-  @media(max-width:600px){.featured-center-details{grid-template-columns:1fr;gap:16px}.featured-call{width:100%;justify-self:stretch}.featured-center-toggle:after{width:36px;height:36px}.featured-center-toggle>svg{width:27px;height:27px}.featured-center-toggle{gap:12px}}
+  @media(max-width:600px){.featured-center-details{grid-template-columns:1fr;gap:16px}.featured-call{width:100%;justify-self:stretch}.featured-center-toggle{padding:12px 18px}}
   .centers-hero h1{max-width:12ch;font-size:clamp(3rem,7vw,6.2rem)}
   .centers-hero p{max-width:45ch;margin:20px 0}
   .center-nav{justify-content:flex-end;gap:12px}
