@@ -9,8 +9,12 @@ const make=(tag,label,cls)=>{
 }
 const img=(file,alt)=>{const n=make('img');n.src='./m/'+file;n.alt=alt;return n}
 const btn=(label,fn,cls='pill')=>{const b=make('button',label,cls);b.onclick=fn;return b}
-const talk=()=>chat.showModal()
-chat.append(...all('#channels a').map(a=>a.cloneNode(true)))
+const talk=()=>{if(!chat.open)chat.showModal()}
+all('[data-copy-phone]').forEach(button=>button.onclick=async()=>{
+ const status=button.parentElement.querySelector('.copy-phone-status')
+ try{await navigator.clipboard.writeText('+79867233321');status.textContent='Номер скопирован.'}
+ catch{status.textContent='Номер: +7 986 723-33-21'}
+})
 function show(title,...nodes){
  $('#title').textContent=title
  content.replaceChildren(...nodes)

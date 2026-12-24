@@ -11,7 +11,7 @@ const counts=categories.map((_,i)=>products.filter(row=>row[0]===i).length)
 const countLabel=(n:number)=>n+' '+(n%100>=11&&n%100<=14?'товаров':n%10===1?'товар':[2,3,4].includes(n%10)?'товара':'товаров')
 const names=['Фиолетовый','Белый','С турмалиновым стаканом']
 const videos=['Презентация компании','Greenleaf по всему миру','Сертификаты','Greenleaf в России','Что такое Greenleaf','Фоновый ролик Greenleaf']
-const social=[['Telegram','https://t.me/lovemira87'],['WhatsApp','https://wa.me/79867233321'],['Позвонить','tel:+79867233321']]
+const social=[['Telegram','https://t.me/lovemira87'],['WhatsApp','https://wa.me/79867233321'],['MAX','https://web.max.ru/'],['Позвонить','tel:+79867233321']]
 const qa=[
 ['Как заказать продукцию?','Выберите товар в каталоге и отправьте Лилии его название или артикул. У неё можно уточнить наличие, текущую цену и условия доставки.'],
 ['Чем отличаются цены в каталоге?','Первая цена указана для покупателя, вторая — для партнёра. Для некоторых товаров в прайсе отдельно указаны купоны. Уточните у Лилии, как их использовать.'],
@@ -145,8 +145,8 @@ return <button aria-label={String(products.find(p=>p[6]==='c'+n+'.png')?.[2])} d
 <section class="wrap block split" id="faq"><h2>Частые вопросы</h2><div>{qa.map(([q,a])=><details><summary>{q}</summary><p>{a}</p></details>)}</div></section>
 <section class="tint" id="contacts"><div class="wrap block split">
 <img src="./lilia-mira.jpeg" loading="lazy" alt="Лилия MIRA" class="portrait"/>
-<div><div class="eyebrow">Казань</div><h2>Лилия MIRA</h2><p class="team-role">{teamRole}</p><p>Помогу подобрать продукцию, разобраться в ценах и условиях партнёрства. Напишите мне в удобном мессенджере.</p><p><a href="tel:+79867233321">+7 986 723-33-21</a> · WhatsApp, Telegram (@lovemira87), MAX</p>
-<div id="channels">{social.map(([a,url])=><a href={url} class="row" target="_blank" rel="noopener noreferrer">{a} <svg class="ne"><use href="#arr"/></svg></a>)}</div></div></div></section>
+<div><div class="eyebrow">Казань</div><h2>Лилия MIRA</h2><p class="team-role">{teamRole}</p><p>Помогу подобрать продукцию, разобраться в ценах и условиях партнёрства. Напишите мне в удобном мессенджере.</p><p>Телефон: <a class="contact-phone" href="tel:+79867233321">+7 986 723-33-21</a></p>
+<div id="channels" class="contact-list">{social.map(([a,url])=><a href={url} class="row contact-link" rel="noreferrer">{a} <svg class="ne" aria-hidden="true"><use href="#arr"/></svg></a>)}</div><p class="max-note">В MAX найдите Лилию по номеру +7 986 723-33-21. <button class="textlink" type="button" data-copy-phone>Скопировать номер</button><span class="copy-phone-status" role="status"></span></p></div></div></section>
 </main>
 <footer class="wrap"><a href="#top" class="brand"><span class="brand-mark"><img src="./m/p1.png" alt=""/><svg aria-hidden="true" viewBox="0 0 64 48"><use href="#winter"/></svg></span>Greenleaf</a><small>© 2026 Лилия MIRA · Казань</small><a href="#top">Наверх ↑</a></footer>
 <dialog id="shop" aria-label="Каталог продукции">
@@ -157,5 +157,5 @@ return <button aria-label={String(products.find(p=>p[6]==='c'+n+'.png')?.[2])} d
 <div class="actions"><button class="pill" data-chat>Написать Лилии</button></div>
 </dialog>
 <dialog id="view" aria-labelledby="title"><div class="dhead"><h2 id="title"></h2><button data-close aria-label="Закрыть">×</button></div><div class="content"></div></dialog>
-<dialog id="chat" aria-label="Связаться с Лилией"><div class="dhead"><h2>Лилия MIRA</h2><button data-close aria-label="Закрыть">×</button></div><p class="team-role">{teamRole}</p><p>Выберите, где вам удобнее написать.</p><p>MAX: по номеру +7 986 723-33-21</p></dialog>
+<dialog id="chat" aria-label="Связаться с Лилией"><div class="dhead"><h2>Лилия MIRA</h2><button data-close aria-label="Закрыть">×</button></div><p class="team-role">{teamRole}</p><p>Выберите, где вам удобнее написать.</p><div class="contact-list">{social.map(([a,url])=><a href={url} class="row contact-link" rel="noreferrer">{a} <svg class="ne" aria-hidden="true"><use href="#arr"/></svg></a>)}</div><p class="max-note">В MAX найдите Лилию по номеру +7 986 723-33-21. <button class="textlink" type="button" data-copy-phone>Скопировать номер</button><span class="copy-phone-status" role="status"></span></p></dialog>
 </body></html>

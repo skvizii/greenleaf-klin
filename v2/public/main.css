@@ -300,3 +300,5 @@ footer .brand-mark svg{top:-22%}
 
 #contacts .team-role,#chat .team-role{margin:6px 0 16px;font-weight:600;color:#45574c}
 .profile small{text-wrap:balance}
+
+.contact-list{display:grid;gap:8px;margin-block:16px}.contact-link{position:relative;min-height:54px;padding:12px 17px;border:1px solid var(--line);border-radius:14px;background:var(--paper);color:var(--ink);cursor:pointer;touch-action:manipulation;pointer-events:auto}.contact-link:hover,.contact-link:focus-visible{background:var(--tint)}.contact-link svg{pointer-events:none}.contact-phone{text-decoration:underline;text-underline-offset:3px}.max-note{font-size:.9rem;line-height:1.55}.max-note .textlink{display:inline-flex;text-decoration:underline;min-height:44px;margin-inline:4px}.copy-phone-status:not(:empty){display:block;font-size:.88rem;color:#456151}#contacts .max-note,#chat .max-note{margin:10px 0 0}
