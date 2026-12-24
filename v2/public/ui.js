@@ -135,13 +135,22 @@ for(const [i,d] of ['.prev','.next'].entries()){
 const [category,group]=all('select'),input=$('input'),more=$('.more')
 const norm=s=>s.toLowerCase().replaceAll('ё','е').trim()
 let matches,offset
+rail.addEventListener('scroll',()=>{
+ $('#spread-number').textContent=rail.scrollLeft>rail.clientWidth/2?'02 / 02':'01 / 02'
+})
+const price=p=>Number(p[4].replace(/ /g,'')).toLocaleString('ru-RU')+' ₽'
+function tile(p,action){
+ const button=btn('',action,'stock')
+ const frame=make('span','','stock-photo'),pic=make('img')
+ pic.loading='eager';pic.decoding='async';pic.alt='';pic.src='./m/'+p[6]
+ frame.append(pic)
+ button.append(frame,make('span',p[2],'stock-name'),make('b',price(p)),make('small',p[3]))
+ return button
+}
 function append(){
  for(const p of matches.slice(offset,offset+16)){
- const b=btn('',()=>product(p),'')
- const pic=img(p[6],'');pic.loading='lazy'
- b.append(pic,make('span',p[2]),make('small',p[4]+' ₽ · '+p[3]))
- grid.append(b)
- }
+ grid.append(tile(p,()=>product(p)))
+}
  offset+=16;more.hidden=offset>=matches.length
 }
 function search(){
@@ -177,7 +186,7 @@ function productVideo(url){
   player.controls=true;player.controlsList='nodownload';player.playsInline=true
   const msg=make('small','Загрузка видео…')
   player.onplaying=()=>msg.remove()
-  player.onerror=()=>{msg.textContent='Не удалось открыть ролик. Проверьте подключение или откройте исходный каталог.';player.remove()}
+  player.onerror=()=>{msg.textContent='Не удалось открыть ролик. Проверьте подключение и попробуйте ещё раз.';player.remove()}
   player.src=url
   wrap.replaceChildren(player,msg)
   player.play().catch(()=>{if(player.error)player.onerror();else msg.textContent='Нажмите кнопку воспроизведения.'})
@@ -185,27 +194,77 @@ function productVideo(url){
  wrap.append(open)
  return wrap
 }
-function product(p){
- const cost=make('div')
- cost.append(make('b','Розничная цена — '+p[4]+' ₽'),make('p','Для партнёра — '+p[5].replace(/^([\d ,]+?)(?= *\/|$)/,'$1 ₽')+' · '+p[3]))
- show(p[2],img(p[6],p[2]),make('p',[p[1],p[8]].filter(Boolean).join(' · ')),cost,...(p[9]?[productVideo(p[9])]:[]),btn('Уточнить у Виталия',talk),disclosure('Описание из каталога Greenleaf',p[7]))
+// Совпадение по типу товара важнее совпадения по линейке или цене.
+const kind=/^(шампун|лосьон|кондиционер|бальзам|маск|патч|мыл|салфет|проклад|паст|щетк|крем|сыворот|эссенц|тонер|тоник|гель|масл|пенк|скраб|спрей|стик|помад|пудр|тушь|карандаш|духи|капсул|таблет|напит|кофе|чай$|порош|полотен|пластыр|подгуз|кушон|молочк|пилинг|ампул|тени|шапоч|сумк|носк|пакет)/
+// В смешанных отделах одна рубрика охватывает разные назначения.
+// Идентификаторы соответствуют файлам исходного каталога.
+const families=[
+ [470,471,472,473,452,456], [474,475,476,477,478], [479,463,464,465,466],
+ [480,435,436,473,472], [481,403,404], [482,483], [484,485,486],
+ [138,139,140,141,142,143], [129,130,131,136,137], [132,133,134,135],
+ [432,433,434,426],[435,436,437,428],[439,440,441,442,443,444,446],
+ [463,464,465,466,467,468]
+].map(ids=>new Set(ids.map(id=>'c'+id+'.png')))
+const labels=products.map(item=>{
+ const words=norm(item[2]).match(/[а-яa-z]+/g)||[]
+ const type=words.map(w=>w.match(kind)?.[1]).find(Boolean)
+ const terms=new Set(words.filter(w=>w.length>3&&!['основе','лица','кожи','тела','волос','ухода','экстрактом'].includes(w)).map(w=>w.slice(0,6)))
+ return {item,type,terms}
+})
+function related(p){
+ const base=labels[products.indexOf(p)]
+ const groups=families.filter(group=>group.has(p[6]))
+ const peer=q=>groups.some(g=>g.has(q[6]))
+ const ranked=labels.filter(({item:q})=>q!==p&&(p[0]===9?peer(q):q[0]===p[0])).map(({item:q,type,terms})=>{
+  const common=[...terms].filter(t=>base.terms.has(t)).length
+  const score=(peer(q)?30:0)+(type&&type===base.type?12:0)+(q[1]===p[1]?6:0)+2*common-Math.min(2,Math.abs(Math.log(Number(q[4])/Number(p[4]))))
+  return {q,score}
+ }).sort((a,b)=>b.score-a.score)
+ const chosen=[p]
+ for(const {q} of ranked){
+  if(chosen.some(x=>x[2]===q[2]||([x[6],q[6]].sort().join()==='c46.png,c47.png')||x[6]===q[6]||(x[8]&&x[8]===q[8])))continue
+  chosen.push(q)
+  if(chosen.length===4)break
+ }
+ return chosen.slice(1)
+}
+function product(p,trail=[]){
+ const shell=make('div','','detail-layout')
+ const photo=make('div','','detail-photo')
+ photo.append(img(p[6],p[2]))
+ const info=make('div','','detail-info')
+ info.append(make('small',[p[1],p[8]].filter(Boolean).join(' · ')),make('h3',p[2]),make('strong',price(p)),make('p','Для партнёра — '+p[5].replace(/^([\d ,]+?)(?= *\/|$)/,'$1 ₽')+' · '+p[3]),btn('Уточнить у Алии',talk))
+ if(p[9])info.append(productVideo(p[9]))
+ shell.append(photo,info)
+ const rec=make('section','','related')
+ const items=make('div','','related-items')
+ const details=disclosure('Описание из каталога Greenleaf',p[7])
+ for(const q of related(p))items.append(tile(q,()=>product(q,[...trail.slice(-19),{item:p,scroll:view.scrollTop,expanded:details.open}])))
+ rec.append(make('h3','Похожие товары'),items)
+ const back=btn('← Назад к товару',()=>{
+  const prev=trail.pop()
+  product(prev.item,trail)
+  content.querySelector('details').open=prev.expanded
+  view.scrollTop=prev.scroll
+ },'textlink return-item')
+ show('О товаре',...(trail.length?[back]:[]),shell,details,rec)
 }
 all('[data-id]').forEach(b=>b.onclick=()=>product(products[+b.dataset.id]))
-const names=['Фиолетовый','Кремовый','Здоровье']
-const short=['Косметика на основе бифидодрожжей','Косметика «Морское цветение»','Стакан Kardli']
+const names=['Фиолетовый','Белый','С турмалиновым стаканом']
+const availability='На фото показан пример. Пять наименований в наборе зависят от наличия товара на складе.'
 function kit(i){
- const [items,photos]=kits[i],strip=make('div','','photos')
- photos.forEach((f,j)=>strip.append(img(f,[short[i],i===2?'Зубная щётка':'Зубная паста','Прокладки','Салфетки','Гель для стирки','Средство для мытья посуды'][j])))
- show(names[i]+' · 275 PV',strip,make('p','Состав и описания из материалов Greenleaf. Производитель указывает свойства товаров в исходных описаниях.'),...items.map(([t,d,pics],j)=>disclosure([short[i],(i===1?'Дневные':'Ночные')+' гигиенические прокладки',t,t,t,t][j],t+'\n\n'+d,pics)),make('br'),btn('Сравнить наборы',compare,'pill light'),btn('Написать Виталию',talk))
+ const photo=img('p'+(45+i)+'.png','')
+ photo.className='kit-example'
+ show(names[i]+' · 275 PV',photo,make('p','«Платина» за 28 900 ₽. '+availability),btn('Сравнить наборы',compare,'pill light'),btn('Написать Алие',talk))
 }
 function compare(){
  const cards=make('div','','sets')
  names.forEach((n,i)=>{
  const b=btn('',()=>kit(i),'')
- b.append(img('p'+(45+i)+'.png',''),make('b',n),make('span',short[i]),make('span',i===2?'Зубная щётка':'Зубная паста'),make('span',i===1?'Дневные прокладки':'Ночные прокладки'),make('span','Подробнее →'))
+ b.append(img('p'+(45+i)+'.png',''),make('b',n),make('span','Подробнее →'))
  cards.append(b)
  })
- show('Сравнение наборов',make('p','Во всех трёх наборах есть бамбуковые салфетки, гель для стирки и средство для мытья посуды. Объём каждого набора — 275 PV.'),cards)
+ show('Сравнение наборов',make('p','«Платина» за 28 900 ₽ включает один набор на выбор. Каждый даёт 275 PV. '+availability),cards)
 }
 all('[data-kit]').forEach(b=>b.onclick=()=>kit(+b.dataset.kit))
 $('[data-compare]').onclick=compare

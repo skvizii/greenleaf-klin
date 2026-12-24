@@ -1,0 +1,69 @@
+name: Greenleaf V2 Pages (main)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: greenleaf-pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: v2/package-lock.json
+      - name: Build V2 site
+        run: |
+          npm ci --prefix v2
+          npm run build --prefix v2
+      - name: Prepare Pages build
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path('v2/dist')
+          assert (root / 'index.html').is_file()
+          assert (root / 'm/p1.png').is_file()
+          # Full 1.4 GB presentation is already hosted on Render.
+          # Reuse it for playback instead of putting a duplicate into Pages.
+          video_url = 'https://greenleaf-rtfh.onrender.com/m/p5.mp4'
+          ui = root / 'ui.js'
+          source = ui.read_text()
+          old = "v.src='./m/'+['p5.mp4'"
+          assert source.count(old) == 1
+          ui.write_text(source.replace(old, "v.src=i===0?'"+video_url+"':'./m/'+['p5.mp4'"))
+          big = root / 'm/p5.mp4'
+          if big.exists():
+              big.unlink()
+          (root / '.nojekyll').touch()
+          size=sum(p.stat().st_size for p in root.rglob('*') if p.is_file())
+          print(f'Pages artifact: {size:,} bytes')
+          assert size < 1_000_000_000
+          assert all((root / p).is_file() for p in ['marketing/index.html','centers/index.html','catalog.js'])
+          PY
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: v2/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

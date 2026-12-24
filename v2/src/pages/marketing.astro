@@ -1,0 +1,162 @@
+---
+import Symbols from '../Symbols.astro'
+const tiers=['Платина · 275 PV','Бриллиант · 825 PV','Корона · 1 650 PV']
+const fields = [
+ ['left','Левая группа','PV'],['right','Правая группа','PV'],
+ ['direct','Личные приглашения','PV'],['pairs','Новые закрытые уровни','шт.'],
+
+]
+---
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Маркетинг Greenleaf — калькулятор доходов партнёра</title>
+  <meta name="description" content="Выберите пакет Greenleaf, разместите участников в двух ветках команды и посмотрите, как меняется примерная сумма бонусов в рублях."/>
+  <meta name="robots" content="noindex,nofollow"/><meta name="referrer" content="no-referrer"/>
+  <meta property="og:title" content="Маркетинг Greenleaf и калькулятор доходов"/>
+  <meta property="og:image" content="../m/p1.png"/>
+  <link rel="icon" href="../m/p1.png"/><link rel="stylesheet" href="../main.css"/>
+  <link rel="stylesheet" href="../marketing.css"/>
+  <script is:inline defer src="../rewards.js"></script>
+  <script is:inline defer src="../marketing.js"></script>
+</head>
+<body id="top">
+<Symbols/>
+<a class="skip" href="#calculator">К калькулятору</a>
+<header><div class="wrap bar with-centers">
+  <a class="brand" href="../"><span class="brand-mark"><img src="../m/p1.png" alt=""/><svg aria-hidden="true" viewBox="0 0 64 48"><use href="#winter"/></svg></span>Greenleaf</a>
+  <nav id="menu"><a href="../#catalog">Продукция</a><a href="../#about">О компании</a><a href="../#partner">Партнёрство</a><a aria-current="page" href="#top">Маркетинг</a><a href="../#faq">Вопросы</a><a href="../#contacts">Контакты</a></nav>
+  <div class="tools"><a class="pill" href="../#contacts">Связаться <svg class="ne"><use href="#arr"/></svg></a>
+  <button class="burger" aria-controls="menu" aria-expanded="false" aria-label="Меню"><span></span></button></div>
+<a class="centers-cta" href="../centers/"><svg class="centers-pin" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22S4 14.7 4 9a8 8 0 1 1 16 0c0 5.7-8 13-8 13Z"/><circle cx="12" cy="9" r="2.7"/></svg><span>Сервисные центры</span><svg aria-hidden="true"><use href="#arr"/></svg></a>
+</div></header>
+<main>
+<section class="grove plan">
+  <div class="wrap plan-layout">
+    <div>
+      <div class="eyebrow">Партнёрская программа</div>
+      <h1>Маркетинг<br/><em>Greenleaf</em></h1>
+    </div>
+    <div class="plan-intro"><p>За саму регистрацию бонусов нет. Посмотрите, как меняется сумма бонусов, когда в команде появляются новые участники.</p>
+    <div class="actions"><a href="#calculator" class="pill">Перейти к расчёту <svg><use href="#arr"/></svg></a></div></div>
+  </div>
+</section>
+<section class="wrap block" id="calculator" aria-labelledby="calc-title">
+  <div class="heading">
+    <h2 id="calc-title">Калькулятор доходов</h2>
+  </div>
+  <div class="calc-tabs">
+    <div class="period" role="group" aria-label="Сложность расчёта">
+      <button data-view="simple" aria-pressed="true">Для новичка</button>
+      <button data-view="expert" aria-pressed="false">Для партнёра</button>
+    </div>
+  </div>
+  <noscript>Для расчёта включите JavaScript в браузере.</noscript>
+  <div class="calculation">
+    <div class="inputs">
+      <a id="quick-result" href="#breakdown"><span>К расчёту ↓</span><b id="quick-total"></b></a>
+      <div id="examples">
+        <h3 id="question">Сколько человек купили наборы?</h3>
+        <div class="scenarios" role="group" aria-labelledby="question">
+          {[2,4,10,0].map(n=><button data-sample={n} aria-pressed={n===2?'true':'false'}>{n ? n+(n===10?' человек':' человека'):'Свой вариант'}</button>)}
+        </div>
+      </div>
+      <label class="package">Ваш пакет
+        <select id="tier">
+          {tiers.map((name,i)=><option value={i+3}>{name}</option>)}
+        </select>
+      </label>
+      <label id="buyer-field" class="package">Пакет участников команды
+        <select id="buyer-tier">{tiers.map((name,i)=><option value={i+3}>{name}</option>)}</select>
+      </label>
+      <p id="mode-help"></p>
+      <div id="simple">
+        <div id="day">
+          <div class="growth"><button id="grow" class="pill" type="button">Каждый приглашает двоих</button>
+<p id="growth-help">Покажем по шагам, как растёт команда. Сначала вы приглашаете двоих, затем каждый из них приглашает ещё двоих.</p></div>
+          <div class="tree">
+            <h3>Ваша команда</h3>
+            <p class="tree-help">Нажмите на номер, чтобы переместить человека вместе с его веткой. При изменении численности сначала заполняются верхние уровни.</p>
+            <div class="tree-scroll" tabindex="0" role="group" aria-label="Бинарное дерево команды">
+              <div id="binary-map"></div>
+            </div>
+            <p id="placement" role="status"></p>
+            <button type="button" class="textlink" id="compact-tree">Заполнить сначала верхние уровни</button>
+            <div class="branches">
+              {['west','east'].map((id,i)=><div class="branch" id={id+'-box'}>
+                <label for={id}>{i?'Справа':'Слева'}</label>
+
+                <div class="counter">
+                  <button data-step="-1" aria-controls={id} aria-label={'Уменьшить число людей '+(i?'справа':'слева')}>−</button>
+                  <input id={id} type="number" value="1" min="0" max="100" inputmode="numeric"/>
+                  <button data-step="1" aria-controls={id} aria-label={'Увеличить число людей '+(i?'справа':'слева')}>+</button>
+                </div>
+                <span id={id+'-pv'}></span>
+              </div>)}
+            </div>
+            <p id="team-info"></p>
+          </div>
+          <div class="slider"><label for="invited">Скольких из них пригласили вы?</label><b id="invited-value"></b>
+            <input id="invited" type="range" min="0" max="2" value="2"/></div>
+          <p id="referral"></p>
+        </div>
+      </div>
+      <div id="expert" hidden>
+      <div class="figures">
+      {fields.map(([id,label,unit])=><label data-field={id}>
+        <span>{label}</span>
+        <span class="amount"><input id={id} inputmode={id==='pairs'?'numeric':'decimal'} maxlength="12" autocomplete="off" placeholder="0" aria-describedby="errors"/><span>{unit}</span></span>
+      </label>)}
+      </div>
+      <button id="transfer" class="textlink" hidden>Заменить числа данными из простого расчёта</button>
+      </div>
+      <details class="tip">
+        <summary id="hint">Что такое баллы и группы?</summary>
+        <p>PV — баллы за товары. Пакету «Платина» соответствует 275 PV. Бонусы зависят от баллов.</p>
+        <div id="day-help">
+          <p>У вас две группы партнёров. Посмотрите, куда попал каждый новый покупатель. Если все в одной группе, командный бонус равен нулю.</p>
+        </div>
+      </details>
+      <label class="active-check" id="lesson-option"><input id="whole-rubles" type="checkbox"/>Суммы из примера Алии в целых рублях</label>
+      <p role="alert" id="errors"></p>
+      <div class="actions"><button type="button" class="textlink" id="example" hidden>Подставить пример</button><button type="button" id="reset">Сбросить</button></div>
+    </div>
+    <div class="result-column">
+      <section id="breakdown" class="receipt" aria-labelledby="period-title">
+        <h3 id="period-title">Пример бонусов за всю команду</h3>
+        <output id="total" aria-live="polite">0 ₽</output>
+        <div class="breakdown" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        <p id="scenario"></p>
+        <dl id="items"></dl>
+        <p id="increment" hidden></p>
+        <p id="limits"></p>
+        <p class="notice">Пример для новой команды без учёта прежних начислений, лимитов, расходов и налогов. Доход не гарантирован.</p>
+        <button id="discuss">Обсудить мой расчёт с Алией <svg class="ne" aria-hidden="true"><use href="#arr"/></svg></button>
+      </section>
+      <p class="rate" id="rate"></p>
+    </div>
+  </div>
+</section>
+</main>
+<dialog id="move" aria-labelledby="move-title">
+  <div class="dhead"><h2 id="move-title">Переместить участника</h2><button id="cancel-move" aria-label="Закрыть">×</button></div>
+  <p id="move-context"></p>
+  <label class="package">Свободное место<select id="destination"></select></label>
+  <p>Уровни пересчитаются автоматически. Число личных приглашений сохранится.</p>
+  <button class="pill" id="apply-move">Переместить</button>
+</dialog>
+<dialog id="draft" aria-labelledby="draft-title">
+  <div class="dhead"><h2 id="draft-title">Обсудить расчёт</h2><button id="close-draft" aria-label="Закрыть">×</button></div>
+  <label for="message">Сообщение для Алии</label>
+  <textarea id="message" rows="8" maxlength="1200"></textarea>
+  <p>Текст можно изменить. Он передаётся в выбранный мессенджер при открытии ссылки. Отправляете сообщение вы сами.</p>
+  <div class="actions">
+    <a class="pill" id="telegram" target="_blank" rel="noopener noreferrer">Telegram</a>
+    <a class="pill" id="whatsapp" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+    <button id="copy" class="textlink">Скопировать</button>
+  </div>
+  <p role="status" id="copy-result"></p>
+</dialog>
+<footer class="wrap"><a href="../">← На главную</a><a href="#top">Наверх ↑</a></footer>
+</body></html>

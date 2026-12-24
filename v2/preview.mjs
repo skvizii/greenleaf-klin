@@ -1,7 +1,7 @@
 import http from 'node:http'
 import fs from 'node:fs'
 import {extname} from 'node:path'
-const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.png':'image/png','.jpg':'image/jpeg','.svg':'image/svg+xml','.mp4':'video/mp4','.webm':'video/webm','.woff2':'font/woff2','.txt':'text/plain','.pdf':'application/pdf'}
+const types={'.html':'text/html; charset=utf-8','.css':'text/css','.js':'text/javascript','.png':'image/png','.jpg':'image/jpeg','.jpeg':'image/jpeg','.svg':'image/svg+xml','.mp4':'video/mp4','.webm':'video/webm','.woff2':'font/woff2','.txt':'text/plain','.pdf':'application/pdf'}
 const files=new Map()
 for(const x of fs.readdirSync('dist',{recursive:true})){
  const f='dist/'+x
@@ -13,7 +13,8 @@ http.createServer((req,res)=>{
  res.setHeader('Referrer-Policy','no-referrer')
  res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=()')
  const path=req.url.split('?')[0]
- const f=files.get(path==='/'?'/index.html':path)
+ if(path==='/marketing')return res.writeHead(308,{Location:'/marketing/'}).end()
+ const f=files.get(path.endsWith('/')?path+'index.html':path)
  if(!f||!['GET','HEAD'].includes(req.method))return res.writeHead(404).end()
  const size=fs.statSync(f).size
  const range=req.headers.range?.match(/^bytes=(\d+)-(\d*)$/)
@@ -24,4 +25,4 @@ http.createServer((req,res)=>{
  if(req.method==='HEAD')return res.end()
  const stream=fs.createReadStream(f,{start,end})
  stream.on('error',()=>res.destroy());res.on('close',()=>stream.destroy());stream.pipe(res)
-}).listen(4327,'127.0.0.1',()=>console.log('http://127.0.0.1:4327/'))
+}).listen(Number(process.env.PORT||4328),'127.0.0.1',function(){console.log('http://127.0.0.1:'+this.address().port+'/')})
